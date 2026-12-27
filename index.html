@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ff">
+  <title>Math Circle</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #202c45;
+      background: #f5f7ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #5068e8;
+      --ink: #202c45;
+      --muted: #79839a;
+      --green: #1b9c68;
+      --red: #dc5361;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px;
+      background:
+        radial-gradient(ellipse at 14% 10%, rgba(194, 210, 255, .4), transparent 36%),
+        #f5f7ff;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 38px);
+      letter-spacing: -.045em;
+    }
+
+    .brand p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-stat,
+    .duration-field {
+      display: grid;
+      align-content: center;
+      min-width: 94px;
+      min-height: 58px;
+      padding: 8px 12px;
+      border: 1px solid #e2e7f2;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .9);
+    }
+
+    .top-stat span,
+    .duration-field label {
+      margin-bottom: 3px;
+      color: #8791a8;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .top-stat strong {
+      color: var(--blue);
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .top-stat strong.time-low {
+      color: var(--red);
+    }
+
+    .duration-field {
+      min-width: 130px;
+    }
+
+    select {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    select:disabled {
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .start-button {
+      min-width: 130px;
+      min-height: 58px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 7px 15px rgba(80, 104, 232, .2);
+      transition: background-color .15s ease, transform .15s ease;
+    }
+
+    .start-button:hover {
+      transform: translateY(-1px);
+      background: #4058d7;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .game-section {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid #e5e9f2;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .78);
+      box-shadow: 0 12px 34px rgba(41, 57, 99, .06);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 34px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 18px;
+      letter-spacing: -.02em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .problem-circle {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 5px;
+      border: 1px solid #dfe5f0;
+      border-radius: 50%;
+      background: #fff;
+      color: #35425f;
+      font-size: clamp(10px, 1.12vw, 14px);
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(36, 54, 92, .06);
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .problem-circle:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #aebcf4;
+    }
+
+    .problem-circle.selected {
+      border: 3px solid var(--blue);
+      background: #eef1ff;
+      color: #3449bc;
+    }
+
+    .problem-circle.solved {
+      border-color: var(--green);
+      background: var(--green);
+      color: white;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .problem-circle.wrong {
+      border-color: var(--red);
+      background: var(--red);
+      color: white;
+    }
+
+    .problem-circle:disabled {
+      opacity: 1;
+    }
+
+    .board {
+      position: relative;
+      width: min(100%, 620px, calc(100vh - 280px));
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border: 1px solid #dce4f5;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #fff 0, #fbfcff 45%, #e9efff 100%);
+      box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .45);
+    }
+
+    .number {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: clamp(18px, 3vw, 40px);
+      height: clamp(23px, 3vw, 35px);
+      padding: 0;
+      transform: translate(-50%, -50%);
+      border: 1px solid #dfe5f0;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .96);
+      color: #35425f;
+      font-size: clamp(9px, 1.05vw, 14px);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(36, 54, 92, .05);
+      transition: background-color .12s ease, color .12s ease, transform .12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .number:hover:not(:disabled) {
+      z-index: 1;
+      transform: translate(-50%, -50%) scale(1.12);
+      border-color: #aebcf4;
+    }
+
+    .number.used {
+      border-color: #59657a;
+      background: #59657a;
+      color: #f2f4f8;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .number.wrong {
+      border-color: var(--red);
+      background: var(--red);
+      color: white;
+      box-shadow: none;
+    }
+
+    .number:disabled {
+      opacity: 1;
+    }
+
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(80, 104, 232, .42);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 22px;
+      }
+
+      .game-layout {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .problem-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .board {
+        width: min(100%, 620px, calc(100vw - 44px));
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .page-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .brand p {
+        font-size: 13px;
+      }
+
+      .top-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .top-stat,
+      .duration-field,
+      .start-button {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .top-stat,
+      .duration-field {
+        min-height: 54px;
+      }
+
+      .start-button {
+        min-height: 54px;
+      }
+
+      .game-section {
+        padding: 14px;
+      }
+
+      .problem-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .problem-circle {
+        padding: 3px;
+        font-size: clamp(10px, 3vw, 13px);
+      }
+
+      .number {
+        width: clamp(18px, 5.4vw, 24px);
+        height: 24px;
+        border-radius: 6px;
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="page-header">
+      <div class="brand">
+        <h1>Math Circle</h1>
+        <p>Select a problem circle, then find its answer in the number pool.</p>
+      </div>
+
+      <div class="top-controls" aria-label="Game controls">
+        <div class="top-stat">
+          <span>Time left</span>
+          <strong id="timer">01:00</strong>
+        </div>
+        <div class="top-stat">
+          <span>Score</span>
+          <strong id="score">0 / 20</strong>
+        </div>
+        <div class="duration-field">
+          <label for="duration">Game length</label>
+          <select id="duration">
+            <option value="1">1 minute</option>
+            <option value="2">2 minutes</option>
+            <option value="3">3 minutes</option>
+          </select>
+        </div>
+        <button id="start" class="start-button" type="button">Start game</button>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="Math Circle game">
+      <section class="game-section" aria-labelledby="problems-heading">
+        <div class="section-heading">
+          <h2 id="problems-heading">Choose a problem</h2>
+          <p id="progress">0 of 20 solved</p>
+        </div>
+        <div id="problems" class="problem-grid" role="group" aria-label="Math problems"></div>
+      </section>
+
+      <section class="game-section" aria-labelledby="answers-heading">
+        <div class="section-heading">
+          <h2 id="answers-heading">Number pool</h2>
+          <p id="status" aria-live="polite">Choose a time and press Start.</p>
+        </div>
+        <div id="board" class="board" role="group" aria-label="Answers from 1 to 100"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const questionSet = [
+        { text: "8 + 7", answer: 15 },
+        { text: "18 − 9", answer: 9 },
+        { text: "6 × 4", answer: 24 },
+        { text: "23 + 16", answer: 39 },
+        { text: "42 − 17", answer: 25 },
+        { text: "7 × 8", answer: 56 },
+        { text: "34 + 28", answer: 62 },
+        { text: "70 − 35", answer: 35 },
+        { text: "9 × 9", answer: 81 },
+        { text: "19 + 26", answer: 45 },
+        { text: "64 − 28", answer: 36 },
+        { text: "5 × 8", answer: 40 },
+        { text: "47 + 18", answer: 65 },
+        { text: "91 − 49", answer: 42 },
+        { text: "8 × 6", answer: 48 },
+        { text: "29 + 32", answer: 61 },
+        { text: "80 − 27", answer: 53 },
+        { text: "4 × 8", answer: 32 },
+        { text: "38 + 41", answer: 79 },
+        { text: "100 − 50", answer: 50 }
+      ];
+      const rowCounts = [6, 8, 10, 12, 14, 14, 12, 10, 8, 6];
+      const problemGrid = document.querySelector("#problems");
+      const board = document.querySelector("#board");
+      const timerLabel = document.querySelector("#timer");
+      const scoreLabel = document.querySelector("#score");
+      const progressLabel = document.querySelector("#progress");
+      const statusLabel = document.querySelector("#status");
+      const durationSelect = document.querySelector("#duration");
+      const startButton = document.querySelector("#start");
+
+      let questions = [];
+      let problemButtons = [];
+      let usedNumbers = new Set();
+      let solvedQuestions = new Set();
+      let selectedQuestionIndex = null;
+      let score = 0;
+      let playing = false;
+      let locked = false;
+      let deadline = 0;
+      let clockId = null;
+      let feedbackId = null;
+
+      function shuffled(values) {
+        const result = values.slice();
+        for (let index = result.length - 1; index > 0; index--) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+        }
+        return result;
+      }
+
+      function renderProblems() {
+        problemGrid.replaceChildren();
+        problemButtons = questions.map((question, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "problem-circle";
+          button.textContent = `${question.text} = ?`;
+          button.setAttribute("aria-label", `Problem ${index + 1}: ${question.text}`);
+          button.addEventListener("click", () => selectProblem(index));
+          problemGrid.append(button);
+          return button;
+        });
+        updateProblemButtons();
+      }
+
+      function updateProblemButtons() {
+        problemButtons.forEach((button, index) => {
+          const solved = solvedQuestions.has(index);
+          button.classList.toggle("solved", solved);
+          button.classList.toggle("selected", selectedQuestionIndex === index);
+          button.setAttribute("aria-pressed", String(selectedQuestionIndex === index));
+          button.disabled = !playing || solved || locked;
+        });
+      }
+
+      function updateNumberButtons() {
+        board.querySelectorAll(".number").forEach(button => {
+          const value = Number(button.dataset.value);
+          const used = usedNumbers.has(value);
+          button.classList.toggle("used", used);
+          button.disabled = !playing || selectedQuestionIndex === null || locked || used;
+        });
+      }
+
+      function createBoard() {
+        board.replaceChildren();
+        const values = shuffled(Array.from({ length: 100 }, (_, index) => index + 1));
+        let numberIndex = 0;
+
+        rowCounts.forEach((count, row) => {
+          const yFraction = -0.9 + row * 0.2;
+          const halfChord = Math.sqrt(1 - yFraction * yFraction) / 2;
+
+          for (let column = 0; column < count; column++) {
+            const xFraction = -halfChord + ((column + 0.5) * (2 * halfChord)) / count;
+            const value = values[numberIndex++];
+            const numberButton = document.createElement("button");
+            numberButton.type = "button";
+            numberButton.className = "number";
+            numberButton.textContent = value;
+            numberButton.dataset.value = value;
+            numberButton.setAttribute("aria-label", `Answer ${value}`);
+            numberButton.style.left = `${50 + xFraction * 100}%`;
+            numberButton.style.top = `${50 + yFraction * 50}%`;
+            numberButton.addEventListener("click", () => chooseNumber(value));
+            board.append(numberButton);
+          }
+        });
+        updateNumberButtons();
+      }
+
+      function selectProblem(index) {
+        if (!playing || locked || solvedQuestions.has(index)) return;
+        selectedQuestionIndex = index;
+        updateProblemButtons();
+        updateNumberButtons();
+        statusLabel.textContent = `Find the answer to ${questions[index].text}.`;
+      }
+
+      function updateTimer() {
+        const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        timerLabel.textContent = `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+        timerLabel.classList.toggle("time-low", seconds <= 10);
+        if (seconds === 0) {
+          finishGame(score === questionSet.length);
+        }
+      }
+
+      function chooseNumber(value) {
+        if (!playing || locked || selectedQuestionIndex === null || usedNumbers.has(value)) return;
+
+        usedNumbers.add(value);
+        const numberButton = board.querySelector(`[data-value="${value}"]`);
+        numberButton.classList.add("used");
+        numberButton.disabled = true;
+
+        const questionIndex = selectedQuestionIndex;
+        const correct = value === questions[questionIndex].answer;
+        if (correct) {
+          numberButton.classList.add("used");
+          solvedQuestions.add(questionIndex);
+          selectedQuestionIndex = null;
+          score++;
+          scoreLabel.textContent = `${score} / ${questionSet.length}`;
+          progressLabel.textContent = `${score} of ${questionSet.length} solved`;
+          updateProblemButtons();
+          updateNumberButtons();
+
+          if (score === questionSet.length) {
+            finishGame(true);
+          } else {
+            statusLabel.textContent = "Correct! Choose another problem circle.";
+          }
+          return;
+        }
+
+        locked = true;
+        numberButton.classList.remove("used");
+        numberButton.classList.add("wrong");
+        problemButtons[questionIndex].classList.add("wrong");
+        statusLabel.textContent = "Wrong answer; that number is now used. Try another.";
+        updateProblemButtons();
+        updateNumberButtons();
+        feedbackId = window.setTimeout(() => {
+          feedbackId = null;
+          if (!playing) return;
+          numberButton.classList.remove("wrong");
+          numberButton.classList.add("used");
+          problemButtons[questionIndex].classList.remove("wrong");
+          locked = false;
+          updateProblemButtons();
+          updateNumberButtons();
+          statusLabel.textContent = "Try another unused number for this problem.";
+        }, 450);
+      }
+
+      function finishGame(completed) {
+        if (!playing) return;
+        playing = false;
+        locked = false;
+        window.clearInterval(clockId);
+        window.clearTimeout(feedbackId);
+        clockId = null;
+        feedbackId = null;
+        durationSelect.disabled = false;
+        problemButtons.forEach(button => button.classList.remove("wrong"));
+        updateProblemButtons();
+        updateNumberButtons();
+        statusLabel.textContent = completed
+          ? "You solved all 20 problems!"
+          : `Time's up! You solved ${score} of 20.`;
+        startButton.textContent = "Play again";
+      }
+
+      function startGame() {
+        window.clearInterval(clockId);
+        window.clearTimeout(feedbackId);
+        feedbackId = null;
+        questions = shuffled(questionSet);
+        usedNumbers = new Set();
+        solvedQuestions = new Set();
+        selectedQuestionIndex = null;
+        score = 0;
+        playing = true;
+        locked = false;
+        deadline = Date.now() + Number(durationSelect.value) * 60 * 1000;
+        scoreLabel.textContent = "0 / 20";
+        progressLabel.textContent = "0 of 20 solved";
+        statusLabel.textContent = "Select a problem circle, then choose its answer.";
+        durationSelect.disabled = true;
+        startButton.textContent = "Restart game";
+        renderProblems();
+        createBoard();
+        updateTimer();
+        clockId = window.setInterval(updateTimer, 200);
+      }
+
+      startButton.addEventListener("click", startGame);
+      questions = questionSet.slice();
+      renderProblems();
+      createBoard();
+    })();
+  </script>
+</body>
+</html>
